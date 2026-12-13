@@ -32,6 +32,20 @@ const btn=(href,label,icon,cls='')=>`<a class="btn ${cls}" href="${href}">${icon
 let cart=[];
 try{cart=JSON.parse(localStorage.getItem('dina-cart'))||[]}catch(e){}
 const save=()=>{try{localStorage.setItem('dina-cart',JSON.stringify(cart))}catch(e){}header()};
+let user=null;try{user=JSON.parse(localStorage.getItem('dina-user'))}catch(e){}
+function onGoogle(res){
+ const b=res.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+ const p=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));
+ user={name:p.name,email:p.email,picture:p.picture};try{localStorage.setItem('dina-user',JSON.stringify(user))}catch(e){}
+ header();welcome();
+}
+function initGoogle(){
+ const box=$('#gbtn');if(!box||!window.GOOGLE_CLIENT_ID)return;
+ if(!window.google){const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=initGoogle;document.head.append(s);return}
+ google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogle});
+ box.innerHTML='';google.accounts.id.renderButton(box,{theme:'outline',size:'large',shape:'pill',text:'continue_with',width:Math.min(400,box.clientWidth)});
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const count=()=>cart.reduce((a,c)=>a+c.qty,0);
 const subtotal=()=>cart.reduce((a,c)=>a+price(c.id,c.motif)*c.qty,0);
 function add(id,motif,size){
@@ -48,14 +62,14 @@ function header(){
  const r=route()[0];
  const nav=['cart','checkout','register','success'].includes(r)?`<a href="#/">Home</a>`:
   [['#/','Home'],['#/product','Product'],['#/home/about','About'],['#/packaging','Packaging']].map(([h,l])=>`<a href="${h}">${l}</a>`).join('');
- $('#header').innerHTML=`<a href="#/" class="brand">${img('logo','Dina Collection')}</a><nav>${nav}</nav><div class="tools"><a href="#/cart" aria-label="Keranjang">${ic('cart')}${count()?`<b>${count()}</b>`:''}</a><a href="#/login" aria-label="Akun">${ic('user')}</a></div>`;
+ $('#header').innerHTML=`<a href="#/" class="brand">${img('logo','Dina Collection')}</a><nav>${nav}</nav><div class="tools"><a href="#/cart" aria-label="Keranjang">${ic('cart')}${count()?`<b>${count()}</b>`:''}</a><a href="#/login" aria-label="Akun">${user?`<img class="ava" src="${esc(user.picture)}" alt="${esc(user.name)}" referrerpolicy="no-referrer">`:ic('user')}</a></div>`;
 }
 function footer(){
  $('#footer').innerHTML=`<div class="cols"><div class="about"><h4 class="spaced">DINA COLLECTION</h4><p>Bringing Nature into Every Step. Discover the beauty of nature through handmade ecoprint footwear.</p></div>
  <div><h4>Quick Links</h4><a href="#/">Home</a><a href="#/product">Product</a><a href="#/home/about">About</a><a href="#/packaging">Packaging</a></div>
  <div><h4>Contact Us</h4><a href="https://wa.me/6288226368757" target="_blank" rel="noopener">${ic('chat')}+62 882-2636-8757</a><p>${ic('pin')}<span>Jl. Kemayoran Masjid No.2, Surabaya, Indonesia</span></p></div>
  <div><h4>Follow Us</h4><p>${ic('insta')}Instagram</p></div></div>
- <div class="bottom"><span>© 2026 Dina Collection · Prototype tugas UAS, bukan toko sungguhan. Ulasan dan pembayaran hanya contoh.</span><button id="top">Back To Top</button></div>`;
+ <div class="bottom"><span>© 2026 Dina Collection · Prototype tugas UAS, bukan toko sungguhan. Ulasan hanya contoh.</span><button id="top">Back To Top</button></div>`;
  $('#top').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -99,21 +113,25 @@ VIEWS.howto=()=>`<section class="howto">${btn('#/packaging','Kembali','back','li
 
 const field=(label,type,ph,extra='')=>`<label>${label}<input type="${type}" placeholder="${ph}" autocomplete="off" required ${extra}></label>`;
 const head=(k,t,s)=>`<p class="kicker">${k}</p><h1>${t}</h1><p class="muted">${s}</p>`;
-VIEWS.login=()=>`<section class="white auth"><div class="box">${img('logo','Dina Collection','mark')}<h1>Welcome back</h1><button type="button" class="btn outline wide" data-demo>${img('google','')}Continue with Google</button><p class="or">Or sign in with your email</p><form data-go="welcome">${field('','email','Email address')}${field('','password','Password')}<button class="btn dark wide">Sign In</button></form><p>Belum punya akun? <a href="#/register">Daftar</a></p><p class="muted">Ini demo. Jangan masukkan kata sandi asli, data tidak dikirim ke mana pun.</p></div></section>`;
+VIEWS.login=()=>user?`<section class="white auth"><div class="box"><h1>Halo, ${esc(user.name)}</h1><p>${esc(user.email)}</p><button class="btn outline" data-out>Keluar</button>${btn('#/','Ke Beranda','','dark')}</div></section>`:`<section class="white auth"><div class="box">${img('logo','Dina Collection','mark')}<h1>Welcome back</h1><div id="gbtn"><button type="button" class="btn outline wide" data-demo>${img('google','')}Continue with Google</button></div><p class="or">Or sign in with your email</p><form data-go="welcome">${field('','email','Email address')}${field('','password','Password')}<button class="btn dark wide">Sign In</button></form><p>Belum punya akun? <a href="#/register">Daftar</a></p><p class="muted">Ini demo. Jangan masukkan kata sandi asli, data tidak dikirim ke mana pun.</p></div></section>`;
 VIEWS.register=()=>`<section class="cream page">${head('DINA COLLECTION','Buat Akun Baru','Daftar untuk menyimpan detail pesanan dan mempermudah proses belanja.')}<form class="box narrow" data-go="welcome">${field('Nama lengkap','text','Masukkan nama lengkap')}${field('Email','email','nama@email.com')}${field('Kata sandi','password','Minimal 8 karakter','minlength="8"')}${field('Konfirmasi kata sandi','password','Ulangi kata sandi','minlength="8"')}<button class="btn dark wide">Buat Akun</button><p>Sudah punya akun? <a href="#/login">Masuk</a></p><p class="muted">Ini demo. Jangan masukkan kata sandi asli.</p></form></section>`;
 
 const lines=ctl=>cart.map((c,i)=>{const p=PRODUCTS[c.id];return `<div class="line">${img(p.motifs[c.motif],p.name)}<div><h3>${p.name}</h3><span>Ukuran ${c.size} · ${c.qty} pasang</span><strong>${rp(price(c.id,c.motif)*c.qty)}</strong></div>${ctl?`<div class="qty"><button data-q="${i}" data-d="-1" aria-label="Kurangi">−</button><b>${c.qty}</b><button data-q="${i}" data-d="1" aria-label="Tambah">+</button></div><button class="btn outline" data-del="${i}">Hapus</button>`:''}</div>`}).join('');
 const empty=`<div class="box narrow center"><h2>Keranjangmu masih kosong</h2><p class="muted">Yuk, temukan sepatu ecoprint favorit dan tambahkan ke keranjang.</p>${btn('#/product','Mulai Belanja','','dark')}</div>`;
 VIEWS.cart=()=>`<section class="cream page">${head('BELANJA ANDA','Keranjang Belanja',cart.length?'Satu langkah lagi menuju sepatu ecoprint pilihanmu.':'Periksa kembali produk pilihanmu sebelum melanjutkan.')}${cart.length?`<div class="cartgrid"><div class="box"><h3>Produk (${count()})</h3>${lines(true)}</div><div class="box"><h3>Ringkasan Belanja</h3><dl><dt>Subtotal</dt><dd>${rp(subtotal())}</dd><dt>Ongkir</dt><dd>Dihitung saat checkout</dd><dt class="total">Total sementara</dt><dd class="total">${rp(subtotal())}</dd></dl>${btn('#/checkout','Lanjut ke Checkout','','dark wide')}${btn('#/product','Lanjut Belanja','','outline wide')}</div></div>`:empty}</section>`;
-VIEWS.checkout=()=>cart.length?`<section class="cream page">${head('SELESAIKAN PESANAN','Checkout','Lengkapi alamat dan pilih metode pembayaran untuk menyelesaikan pesanan.')}<div class="cartgrid"><form class="box" id="co"><h3>Informasi Penerima</h3>${field('Nama penerima','text','Nama lengkap penerima')}${field('Nomor WhatsApp','tel','08xxxxxxxxxx')}${field('Alamat lengkap','text','Jalan, nomor rumah, RT/RW')}${field('Kota / Kecamatan','text','Masukkan kota dan kecamatan')}<h3>Metode Pembayaran</h3><button type="button" class="btn outline wide" data-pay="bank">Transfer Bank · Pilih</button><button type="button" class="btn outline wide" data-pay="qris">QRIS · Pilih</button></form><div class="box"><h3>Ringkasan Pesanan</h3>${lines(false)}<dl><dt>Subtotal</dt><dd>${rp(subtotal())}</dd><dt>Pengiriman</dt><dd>${rp(SHIP)}</dd><dt class="total">Total</dt><dd class="total">${rp(subtotal()+SHIP)}</dd></dl><p class="muted">Demo: data yang diisi tidak dikirim atau disimpan.</p></div></div></section>`:`<section class="cream page">${empty}</section>`;
-VIEWS.success=()=>`<section class="cream page"><div class="box narrow center"><div class="tick">✓</div><h2>Pesanan Berhasil Dibuat!</h2><p class="muted">Terima kasih telah berbelanja di Dina Collection. Detail pesananmu akan segera diproses.</p>${btn('#/','Kembali ke Beranda','','dark')}${btn('#/product','Lihat Produk','','outline')}</div></section>`;
+VIEWS.checkout=()=>cart.length?`<section class="cream page">${head('SELESAIKAN PESANAN','Checkout','Lengkapi alamat dan pilih metode pembayaran untuk menyelesaikan pesanan.')}<div class="cartgrid"><form class="box" id="co"><h3>Informasi Penerima</h3>${field('Nama penerima','text','Nama lengkap penerima')}${field('Nomor WhatsApp','tel','08xxxxxxxxxx')}${field('Alamat lengkap','text','Jalan, nomor rumah, RT/RW')}${field('Kota / Kecamatan','text','Masukkan kota dan kecamatan')}<h3>Metode Pembayaran</h3><button type="button" class="btn outline wide" data-pay="bank">Transfer Bank · Pilih</button><button type="button" class="btn outline wide" data-pay="qris">QRIS · Pilih</button></form><div class="box"><h3>Ringkasan Pesanan</h3>${lines(false)}<dl><dt>Subtotal</dt><dd>${rp(subtotal())}</dd><dt>Pengiriman</dt><dd>${rp(SHIP)}</dd><dt class="total">Total</dt><dd class="total">${rp(subtotal()+SHIP)}</dd></dl><p class="muted">Data hanya dikirim jika kamu meneruskannya lewat WhatsApp.</p></div></div></section>`:`<section class="cream page">${empty}</section>`;
+VIEWS.success=()=>`<section class="cream page"><div class="box narrow center"><div class="tick">✓</div><h2>Pesanan Berhasil Dibuat!</h2><p class="muted">Terima kasih telah berbelanja di Dina Collection. Kirim detail pesananmu lewat WhatsApp supaya bisa diproses.</p>${order?`<a class="btn dark wide" target="_blank" rel="noopener" href="https://wa.me/6288226368757?text=${encodeURIComponent(order)}">${ic('chat')}Kirim Pesanan via WhatsApp</a>`:''}${btn('#/','Kembali ke Beranda','','dark')}${btn('#/product','Lihat Produk','','outline')}</div></section>`;
 
+let order='';
 function pay(kind){
- const logos=[['BCA','0% 100%'],['GoPay','50% 0%'],['DANA','100% 0%']];
- const body=kind==='bank'?`<h3>Payment Method</h3>${logos.map((l,i)=>`<label class="bank"><span class="logo" style="background-position:${l[1]}" role="img" aria-label="${l[0]}"></span><span>Dina Collection<small>Nomor contoh 0000 0000 0000</small></span><input type="radio" name="bank" ${i?'':'checked'}></label>`).join('')}`
-  :`<h3>QRIS</h3><div class="qr">QRIS CONTOH<small>Kode asli tidak dipublikasikan</small></div>`;
- modal(`<div class="dialog paybox"><button class="close" aria-label="Tutup">×</button>${body}<p>Total ${rp(subtotal()+SHIP)}</p><button class="btn light wide" id="paid">PAY (simulasi)</button></div>`);
- $('#paid').onclick=()=>{closeModal();cart=[];save();location.hash='#/success'};
+ const logos=[['BCA','0% 100%','4645925787278'],['GoPay','50% 0%','+62345925787278'],['DANA','100% 0%','+62785925787278']];
+ const body=kind==='bank'?`<h3>Payment Method</h3>${logos.map((l,i)=>`<label class="bank"><span class="logo" style="background-position:${l[1]}" role="img" aria-label="${l[0]}"></span><span>Dina Collection<small>${l[2]} (contoh, jangan transfer)</small></span><input type="radio" name="bank" ${i?'':'checked'}></label>`).join('')}`
+  :`<h3>QRIS</h3>${img('qris','Kode QRIS ECADAY 2026','qr')}<p><small>Merchant: ECADAY 2026, Makanan &amp; Minuman. Cek nama dan nominal sebelum bayar.</small></p>`;
+ modal(`<div class="dialog paybox"><button class="close" aria-label="Tutup">×</button>${body}<p>Total ${rp(subtotal()+SHIP)}</p><button class="btn light wide" id="paid">${kind==='qris'?'Saya sudah bayar':'PAY (simulasi)'}</button></div>`);
+ $('#paid').onclick=()=>{
+  const v=$$('#co input').map(i=>i.value);
+  order=`Halo Dina Collection, saya ${v[0]} (${v[1]}).\nPesanan:\n${cart.map(c=>`- ${PRODUCTS[c.id].name} motif ${c.motif}, ukuran ${c.size}, ${c.qty} pasang`).join('\n')}\nTotal: ${rp(subtotal()+SHIP)} (${kind==='qris'?'QRIS':'Transfer'})\nAlamat: ${v[2]}, ${v[3]}`;
+  closeModal();cart=[];save();location.hash='#/success'};
 }
 
 function pick(id,motif){
@@ -134,17 +152,21 @@ $('#app').addEventListener('click',e=>{
  else if(d.q){const c=cart[d.q];c.qty+=+d.d;if(c.qty<1)cart.splice(d.q,1);save();render(false)}
  else if(d.del){cart.splice(d.del,1);save();render(false)}
  else if(d.pay){if($('#co').reportValidity())pay(d.pay)}
- else if('demo' in d)welcome();
+ else if('demo' in d)modal(`<div class="dialog small"><button class="close" aria-label="Tutup">×</button><h3>Login Google belum aktif</h3><p>Pemilik situs perlu mengisi Google Client ID di config.js.</p></div>`);
+ else if('out' in d){user=null;try{localStorage.removeItem('dina-user')}catch(e){}header();render(false)}
 });
 $('#app').addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset.go){e.target.reset();welcome()}});
-function welcome(){modal(`<div class="dialog small"><div class="tick">✓</div><h3>You have successfully logged in</h3><p>(simulasi)</p>${btn('#/','Kembali ke Beranda','','dark')}</div>`)}
+function welcome(){modal(`<div class="dialog small"><div class="tick">✓</div><h3>You have successfully logged in</h3><p>${user?esc(user.name):'(simulasi)'}</p>${btn('#/','Kembali ke Beranda','','dark')}</div>`)}
 
 function route(){const p=location.hash.replace(/^#\/?/,'').split('/');return [p[0]||'home',p[1]]}
 function render(scroll=true){
  const [r,anchor]=route(),v=VIEWS[r]?r:'home';
  header();closeModal();$('#app').innerHTML=VIEWS[v]();
+ document.body.dataset.view=v;if(v==='login')initGoogle();
  $('#footer').hidden=['login','register','cart','checkout','success'].includes(v);
  if(scroll){const el=anchor&&document.getElementById(anchor);el?el.scrollIntoView():scrollTo(0,0)}
 }
+const fit=()=>{const z=innerWidth>=900?document.documentElement.clientWidth/1280:1;['header','app','footer'].forEach(i=>document.getElementById(i).style.zoom=z)};
+addEventListener('resize',fit);fit();
 addEventListener('hashchange',()=>render());
 footer();render();
