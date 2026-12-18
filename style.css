@@ -57,7 +57,7 @@ section{padding:80px var(--pad);position:relative}
 .cta{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:30px;padding-bottom:0;padding-top:40px}.cta>div{padding-bottom:50px;max-width:520px}.cta>div p{margin-top:16px}.cta>img{max-height:600px;justify-self:end;align-self:end}
 .back{padding:20px var(--pad) 0}
 .promo{background:url(img/leaves.webp) center/cover,var(--sage);color:#fff;min-height:310px;display:flex;align-items:center;gap:14px;overflow:hidden;padding-right:360px}
-.promo>div{position:relative;z-index:1}.promo em{font-style:normal;color:#b50000}.promo>img{position:absolute;right:0;top:0;height:130%;max-width:none}
+.promo>div{position:relative;z-index:1}.promo em{font-style:normal;color:#b50000}.promo>img{position:absolute;right:0;top:0;height:130%;max-width:none;transform:scaleX(-1)}
 .badge{background:#b50000;outline:1px solid #fff;outline-offset:-4px;padding:12px;width:92px;flex:none;line-height:1.1}.badge b{font-size:34px}.badge span{display:block;font-weight:700;font-size:20px;text-align:right}.badge small{display:block;font-size:9px;border-top:1px solid #fff8;margin-top:8px;padding-top:6px}
 .catalog{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
 .card{background:#fff;position:relative;display:flex;flex-direction:column}.card.featured{grid-area:span 2/span 2}
