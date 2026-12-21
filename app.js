@@ -124,8 +124,9 @@ VIEWS.success=()=>`<section class="cream page"><div class="box narrow center"><d
 
 let order='';
 function pay(kind){
- const logos=[['BCA','0% 100%','4645925787278'],['GoPay','50% 0%','+62345925787278'],['DANA','100% 0%','+62785925787278']];
- const body=kind==='bank'?`<h3>Payment Method</h3>${logos.map((l,i)=>`<label class="bank"><span class="logo" style="background-position:${l[1]}" role="img" aria-label="${l[0]}"></span><span>Dina Collection<small>${l[2]} (contoh, jangan transfer)</small></span><input type="radio" name="bank" ${i?'':'checked'}></label>`).join('')}`
+ /* pay.webp = sprite 700x700; potongan tiap logo dihitung pas ke jendela .logo 88x36 */
+ const logos=[['BCA','background-size:525px;background-position:-30.2px -253.1px','4645925787278'],['GoPay','background-size:376.9px;background-position:-142.3px -119.8px','+62345925787278'],['DANA','background-size:442.1px;background-position:-331.5px -143.7px','+62785925787278']];
+ const body=kind==='bank'?`<h3>Payment Method</h3>${logos.map((l,i)=>`<label class="bank"><span class="logo" style="${l[1]}" role="img" aria-label="${l[0]}"></span><span>Dina Collection<small>${l[2]} (contoh, jangan transfer)</small></span><input type="radio" name="bank" ${i?'':'checked'}></label>`).join('')}`
   :`<h3>QRIS</h3>${img('qris','Kode QRIS ECADAY 2026','qr')}<p><small>Merchant: ECADAY 2026, Makanan &amp; Minuman. Cek nama dan nominal sebelum bayar.</small></p>`;
  modal(`<div class="dialog paybox"><button class="close" aria-label="Tutup">×</button>${body}<p>Total ${rp(subtotal()+SHIP)}</p><button class="btn light wide" id="paid">${kind==='qris'?'Saya sudah bayar':'PAY (simulasi)'}</button></div>`);
  $('#paid').onclick=()=>{
